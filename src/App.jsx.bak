@@ -1,0 +1,66 @@
+import React, { useState } from 'react'
+import './App.css'
+import { motion, AnimatePresence } from 'framer-motion'
+import { ChevronRight, Play, BookOpen, Shield, Box, Activity, Terminal, Cloud, List } from 'lucide-react'
+import { moduleData } from './data.jsx'
+import ModuleContent from './ModuleContent'
+
+function App() {
+    const [activeModule, setActiveModule] = useState(null)
+
+    const modules = moduleData.map(m => ({
+        id: m.id,
+        title: m.title.split(' (')[0], // Shorten title for sidebar
+        icon: m.icon
+    }))
+
+    return (
+        <div className="layout">
+            <nav className="sidebar">
+                <div className="logo">
+                    <div className="logo-icon">AWS</div>
+                    <span>DevOps Mastery</span>
+                </div>
+                <div className="nav-links">
+                    {modules.map(mod => (
+                        <button
+                            key={mod.id}
+                            className={`nav-item ${activeModule === mod.id ? 'active' : ''}`}
+                            onClick={() => setActiveModule(mod.id)}
+                        >
+                            <span className="icon">{mod.icon}</span>
+                            <span className="label">Module {mod.id}: {mod.title}</span>
+                        </button>
+                    ))}
+                </div>
+            </nav>
+
+            <main className="content">
+                <AnimatePresence mode="wait">
+                    {!activeModule ? (
+                        <motion.div
+                            key="hero"
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -20 }}
+                            className="hero"
+                        >
+                            <h1>Master AWS DevOps <span className="gradient-text">End-to-End</span></h1>
+                            <p>From foundational culture to advanced automated resilience. Your journey starts here.</p>
+                            <button className="primary-btn" onClick={() => setActiveModule(1)}>
+                                Start Learning <ChevronRight size={20} />
+                            </button>
+                        </motion.div>
+                    ) : (
+                        <div key="module" className="module-view">
+                            <button className="back-link" onClick={() => setActiveModule(null)}>← Home</button>
+                            <ModuleContent module={moduleData.find(m => m.id === activeModule)} />
+                        </div>
+                    )}
+                </AnimatePresence>
+            </main>
+        </div>
+    )
+}
+
+export default App
